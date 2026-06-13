@@ -56,7 +56,7 @@ Response example:
 ```json
 {
   "Status": 0,
-  "Answer": [{ "data": "3.18.136.174" }]
+  "Answer": [{ "data": "2.2.2.2" }]
 }
 ```
 
@@ -71,8 +71,8 @@ Response example:
 {
   url: "admin.example.com",
   hostname: "admin.example.com",
-  ipAddresses: ["3.18.136.174"],
-  records: [{ type: "A", value: "3.18.136.174", provider: "Cloudflare" }, ...],
+  ipAddresses: ["2.2.2.2"],
+  records: [{ type: "A", value: "2.2.2.2", provider: "Cloudflare" }, ...],
   providers: ["Cloudflare", "Google"]
 }
 ```
@@ -81,20 +81,20 @@ Response example:
 
 ## 4. IP lookup flow (`lookupIp`)
 
-**User input:** `3.18.136.174`
+**User input:** `2.2.2.2`
 
 Three lookups run **in parallel**:
 
 ### A) Reverse DNS (PTR)
 IP is converted to reverse form:
 ```
-3.18.136.174  →  174.136.18.3.in-addr.arpa
+2.2.2.2  →  174.136.18.3.in-addr.arpa
 ```
 Then PTR record is queried → often returns AWS hostname like `ec2-3-18-136-174.us-east-2.compute.amazonaws.com`
 
 ### B) HackerTarget reverse IP
 ```
-GET https://api.hackertarget.com/reverseiplookup/?q=3.18.136.174
+GET https://api.hackertarget.com/reverseiplookup/?q=2.2.2.2
 ```
 Returns plain-text list of domains hosted on that IP:
 ```
@@ -105,12 +105,12 @@ example.com
 
 ### C) crt.sh certificate search
 ```
-GET https://crt.sh/?q=3.18.136.174&output=json
+GET https://crt.sh/?q=2.2.2.2&output=json
 ```
 Finds domains that had SSL certificates issued for that IP.
 
 ### D) Session cache
-If you previously looked up `admin.example.com` → `3.18.136.174`, that URL appears here too.
+If you previously looked up `admin.example.com` → `2.2.2.2`, that URL appears here too.
 
 ### Result
 - **Reverse DNS** = PTR hostnames (official reverse record)
@@ -169,10 +169,10 @@ That's why IP lookup uses multiple sources (PTR, HackerTarget, crt.sh) — no si
 ## 9. Example walkthrough
 
 1. Look up `admin.ceylincoworks.com`
-   - Gets IP: `3.18.136.174`
+   - Gets IP: `2.2.2.2`
    - Cached in memory
 
-2. Look up `3.18.136.174`
+2. Look up `2.2.2.2`
    - PTR: `ec2-3-18-136-174.us-east-2.compute.amazonaws.com`
    - Related URLs: `admin.ceylincoworks.com`, `ceylincoworks.com`, etc.
    - Includes cached URL from step 1

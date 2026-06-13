@@ -5,7 +5,7 @@
  * Used by CodeBackground.vue — starts on mount, cleans up on unmount.
  */
 
-import { onMounted, onUnmounted, type Ref } from 'vue';
+import { onMounted, onUnmounted, type Ref } from "vue";
 
 interface CodeLine {
   text: string;
@@ -19,35 +19,35 @@ interface CodeLine {
 
 /** Sample snippets shown in the background (DNS / dev themed). */
 const CODE_SNIPPETS = [
-  'dns.resolve(hostname)',
-  'query type=A',
-  'await lookupIp(ip)',
-  'reverse_dns(ptr)',
+  "dns.resolve(hostname)",
+  "query type=A",
+  "await lookupIp(ip)",
+  "reverse_dns(ptr)",
   'fetch("/dns-query")',
-  'const records = []',
-  'hostname.toLowerCase()',
-  'cloudflare-dns.com',
-  'crt.sh/?q=',
-  'ipAddress.trim()',
-  'relatedUrls.push(domain)',
-  'Promise.all(queries)',
-  'type=AAAA',
-  'normalizeHostname(url)',
-  'providers.map(p => p.label)',
-  'if (Status !== 0) return []',
-  'parseDnsAnswers(response)',
-  '// reverse IP lookup',
-  'export async function lookupUrl',
-  'relatedUrls.sort()',
-  'hackertarget.com/reverse',
-  'encodeURIComponent(name)',
-  'Accept: application/dns-json',
-  'getCachedUrls(ip)',
-  'in-addr.arpa',
-  'dig +short example.com',
-  'nslookup admin.site.com',
-  'whois 3.18.136.174',
-  'traceroute target.host'
+  "const records = []",
+  "hostname.toLowerCase()",
+  "cloudflare-dns.com",
+  "crt.sh/?q=",
+  "ipAddress.trim()",
+  "relatedUrls.push(domain)",
+  "Promise.all(queries)",
+  "type=AAAA",
+  "normalizeHostname(url)",
+  "providers.map(p => p.label)",
+  "if (Status !== 0) return []",
+  "parseDnsAnswers(response)",
+  "// reverse IP lookup",
+  "export async function lookupUrl",
+  "relatedUrls.sort()",
+  "hackertarget.com/reverse",
+  "encodeURIComponent(name)",
+  "Accept: application/dns-json",
+  "getCachedUrls(ip)",
+  "in-addr.arpa",
+  "dig +short example.com",
+  "nslookup admin.site.com",
+  "whois 2.2.2.2",
+  "traceroute target.host",
 ];
 
 /**
@@ -79,7 +79,7 @@ export function useCodeBackground(canvasRef: Ref<HTMLCanvasElement | null>) {
     canvas.style.width = `${window.innerWidth}px`;
     canvas.style.height = `${window.innerHeight}px`;
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -97,14 +97,14 @@ export function useCodeBackground(canvasRef: Ref<HTMLCanvasElement | null>) {
       vx: (Math.random() - 0.5) * 0.45,
       vy: (Math.random() - 0.5) * 0.35,
       opacity: 0.06 + Math.random() * 0.14,
-      size: 11 + Math.floor(Math.random() * 4)
+      size: 11 + Math.floor(Math.random() * 4),
     }));
   }
 
   /** Main animation loop — clears canvas, draws grid, moves and renders each line. */
   function animate(): void {
     const canvas = canvasRef.value;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) {
       return;
     }
@@ -112,7 +112,7 @@ export function useCodeBackground(canvasRef: Ref<HTMLCanvasElement | null>) {
     const width = window.innerWidth;
     const height = window.innerHeight;
 
-    ctx.fillStyle = '#080808';
+    ctx.fillStyle = "#080808";
     ctx.fillRect(0, 0, width, height);
     drawGrid(ctx, width, height);
 
@@ -140,8 +140,12 @@ export function useCodeBackground(canvasRef: Ref<HTMLCanvasElement | null>) {
   }
 
   /** Draw faint grid lines for a terminal/IDE aesthetic. */
-  function drawGrid(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    ctx.strokeStyle = 'rgba(0, 255, 136, 0.03)';
+  function drawGrid(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): void {
+    ctx.strokeStyle = "rgba(0, 255, 136, 0.03)";
     ctx.lineWidth = 1;
 
     for (let x = 0; x < width; x += 48) {
@@ -161,12 +165,12 @@ export function useCodeBackground(canvasRef: Ref<HTMLCanvasElement | null>) {
 
   onMounted(() => {
     resize();
-    window.addEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
     animationId = requestAnimationFrame(animate);
   });
 
   onUnmounted(() => {
     cancelAnimationFrame(animationId);
-    window.removeEventListener('resize', onResize);
+    window.removeEventListener("resize", onResize);
   });
 }

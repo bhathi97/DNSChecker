@@ -3,34 +3,35 @@
  * Main DNS lookup UI — IP and URL lookup forms with results display.
  * All DNS logic is delegated to ../services/dnsService.ts
  */
-import { ref } from 'vue';
+import { ref } from "vue";
 import {
   groupedRecordList,
   lookupIp,
   lookupUrl,
   type IpLookupResponse,
-  type UrlLookupResponse
-} from '../services/dnsService';
+  type UrlLookupResponse,
+} from "../services/dnsService";
 
-const ipInput = ref('');
-const urlInput = ref('');
+const ipInput = ref("");
+const urlInput = ref("");
 const ipResult = ref<IpLookupResponse | null>(null);
 const urlResult = ref<UrlLookupResponse | null>(null);
 const ipLoading = ref(false);
 const urlLoading = ref(false);
-const ipError = ref('');
-const urlError = ref('');
+const ipError = ref("");
+const urlError = ref("");
 
 /** Submit IP lookup form — calls lookupIp() and displays results or error. */
 async function onLookupIp(): Promise<void> {
-  ipError.value = '';
+  ipError.value = "";
   ipResult.value = null;
   ipLoading.value = true;
 
   try {
     ipResult.value = await lookupIp(ipInput.value.trim());
   } catch (error) {
-    ipError.value = error instanceof Error ? error.message : 'Failed to look up IP address.';
+    ipError.value =
+      error instanceof Error ? error.message : "Failed to look up IP address.";
   } finally {
     ipLoading.value = false;
   }
@@ -38,14 +39,15 @@ async function onLookupIp(): Promise<void> {
 
 /** Submit URL lookup form — calls lookupUrl() and displays records or error. */
 async function onLookupUrl(): Promise<void> {
-  urlError.value = '';
+  urlError.value = "";
   urlResult.value = null;
   urlLoading.value = true;
 
   try {
     urlResult.value = await lookupUrl(urlInput.value.trim());
   } catch (error) {
-    urlError.value = error instanceof Error ? error.message : 'Failed to resolve URL.';
+    urlError.value =
+      error instanceof Error ? error.message : "Failed to resolve URL.";
   } finally {
     urlLoading.value = false;
   }
@@ -61,7 +63,8 @@ async function onLookupUrl(): Promise<void> {
           <p class="eyebrow">MyDnsChecker</p>
           <h1>DNS Lookup</h1>
           <p class="subtitle">
-            Enter an IP to see related URLs, or enter a URL to see its IP address and DNS records.
+            Enter an IP to see related URLs, or enter a URL to see its IP
+            address and DNS records.
           </p>
         </div>
       </div>
@@ -78,11 +81,15 @@ async function onLookupUrl(): Promise<void> {
               id="ip-input"
               v-model="ipInput"
               type="text"
-              placeholder="e.g. 3.18.136.174"
+              placeholder="e.g. 2.2.2.2"
               required
             />
-            <button type="submit" class="primary-btn" :disabled="ipLoading || !ipInput.trim()">
-              {{ ipLoading ? 'Looking up...' : 'Lookup IP' }}
+            <button
+              type="submit"
+              class="primary-btn"
+              :disabled="ipLoading || !ipInput.trim()"
+            >
+              {{ ipLoading ? "Looking up..." : "Lookup IP" }}
             </button>
           </div>
         </form>
@@ -96,22 +103,31 @@ async function onLookupUrl(): Promise<void> {
           </div>
 
           <p v-if="ipResult.providers.length" class="providers">
-            {{ ipResult.providers.join(', ') }}
+            {{ ipResult.providers.join(", ") }}
           </p>
 
           <div class="result-grid">
             <div v-if="ipResult.relatedUrls.length" class="result-block">
               <h3>Related URLs</h3>
               <ul>
-                <li v-for="url in ipResult.relatedUrls" :key="url">{{ url }}</li>
+                <li v-for="url in ipResult.relatedUrls" :key="url">
+                  {{ url }}
+                </li>
               </ul>
             </div>
-            <p v-else class="empty result-block">No related URLs found for this IP.</p>
+            <p v-else class="empty result-block">
+              No related URLs found for this IP.
+            </p>
 
-            <div v-if="ipResult.reverseDnsHostnames.length" class="result-block">
+            <div
+              v-if="ipResult.reverseDnsHostnames.length"
+              class="result-block"
+            >
               <h3>Reverse DNS</h3>
               <ul>
-                <li v-for="host in ipResult.reverseDnsHostnames" :key="host">{{ host }}</li>
+                <li v-for="host in ipResult.reverseDnsHostnames" :key="host">
+                  {{ host }}
+                </li>
               </ul>
             </div>
           </div>
@@ -131,8 +147,12 @@ async function onLookupUrl(): Promise<void> {
               placeholder="e.g. admin.example.com"
               required
             />
-            <button type="submit" class="primary-btn" :disabled="urlLoading || !urlInput.trim()">
-              {{ urlLoading ? 'Resolving...' : 'Lookup URL' }}
+            <button
+              type="submit"
+              class="primary-btn"
+              :disabled="urlLoading || !urlInput.trim()"
+            >
+              {{ urlLoading ? "Resolving..." : "Lookup URL" }}
             </button>
           </div>
         </form>
@@ -146,7 +166,7 @@ async function onLookupUrl(): Promise<void> {
           </div>
 
           <p v-if="urlResult.providers.length" class="providers">
-            {{ urlResult.providers.join(', ') }}
+            {{ urlResult.providers.join(", ") }}
           </p>
 
           <div class="result-grid">
@@ -165,11 +185,18 @@ async function onLookupUrl(): Promise<void> {
                   v-for="(step, index) in urlResult.resolutionPath"
                   :key="`${step.type}-${step.value}-${index}`"
                 >
-                  <span v-if="index > 0" class="path-arrow" aria-hidden="true">→</span>
-                  <span class="path-step" :class="`path-step-${step.type}`">{{ step.value }}</span>
+                  <span v-if="index > 0" class="path-arrow" aria-hidden="true"
+                    >→</span
+                  >
+                  <span class="path-step" :class="`path-step-${step.type}`">{{
+                    step.value
+                  }}</span>
                 </template>
               </div>
-              <p class="path-hint">DNS calls this hostname, then each CNAME, then resolves to the IP.</p>
+              <p class="path-hint">
+                DNS calls this hostname, then each CNAME, then resolves to the
+                IP.
+              </p>
             </div>
 
             <div v-if="urlResult.ipAddresses.length" class="result-block">
@@ -178,7 +205,9 @@ async function onLookupUrl(): Promise<void> {
                 <li v-for="ip in urlResult.ipAddresses" :key="ip">{{ ip }}</li>
               </ul>
             </div>
-            <p v-else class="empty result-block">No IP addresses found for this URL.</p>
+            <p v-else class="empty result-block">
+              No IP addresses found for this URL.
+            </p>
 
             <div
               v-for="group in groupedRecordList(urlResult.records)"
@@ -187,7 +216,10 @@ async function onLookupUrl(): Promise<void> {
             >
               <h3>{{ group.key }} Records</h3>
               <ul class="record-list">
-                <li v-for="(record, index) in group.value" :key="`${group.key}-${index}`">
+                <li
+                  v-for="(record, index) in group.value"
+                  :key="`${group.key}-${index}`"
+                >
                   <span class="record-value">{{ record.value }}</span>
                   <span class="provider-tag">{{ record.provider }}</span>
                 </li>
