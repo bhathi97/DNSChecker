@@ -14,11 +14,18 @@ export interface DnsRecord {
   provider: string;
 }
 
+/** One hop in the DNS resolution chain (hostname → CNAME → IP). */
+export interface ResolutionStep {
+  type: 'hostname' | 'cname' | 'ip';
+  value: string;
+}
+
 /** Result of looking up a URL / hostname. */
 export interface UrlLookupResponse {
   url: string;
   hostname: string;
   ipAddresses: string[];
+  resolutionPath: ResolutionStep[];
   records: DnsRecord[];
   providers: string[];
 }
@@ -86,7 +93,10 @@ export async function lookupUrl(url: string): Promise<UrlLookupResponse> {
     })
   );
 
-  const results = await Promise.all(queries);
+  const [results, resolutionPath] = await Promise.all([
+    Promise.all(queries),
+    buildResolutionPath(hostname)
+  ]);
   const records: DnsRecord[] = [];
   const ipSet = new Set<string>();
   const activeProviders = new Set<string>();
@@ -120,9 +130,50 @@ export async function lookupUrl(url: string): Promise<UrlLookupResponse> {
     url: hostname,
     hostname,
     ipAddresses,
+    resolutionPath,
     records: dedupeRecords(records),
     providers: [...activeProviders].sort((a, b) => a.localeCompare(b))
   };
+}
+
+/**
+ * Follow CNAME records from a hostname to the final A/AAAA IP address(es).
+ *
+ * @example admin.example.com → cdn.example.net → 1.2.3.4
+ */
+async function buildResolutionPath(hostname: string): Promise<ResolutionStep[]> {
+  const path: ResolutionStep[] = [{ type: 'hostname', value: hostname }];
+  const visited = new Set<string>([hostname]);
+  const provider = DNS_PROVIDERS[0];
+  let current = hostname;
+
+  for (let depth = 0; depth < 10; depth++) {
+    const cnames = await queryProvider(provider, current, 'CNAME');
+    const nextHost = [...new Set(cnames.map((value) => value.toLowerCase()))].sort((a, b) =>
+      a.localeCompare(b)
+    )[0];
+
+    if (nextHost && !visited.has(nextHost)) {
+      path.push({ type: 'cname', value: nextHost });
+      visited.add(nextHost);
+      current = nextHost;
+      continue;
+    }
+
+    const [aRecords, aaaaRecords] = await Promise.all([
+      queryProvider(provider, current, 'A'),
+      queryProvider(provider, current, 'AAAA')
+    ]);
+    const ips = [...new Set([...aRecords, ...aaaaRecords])].sort((a, b) => a.localeCompare(b));
+
+    for (const ip of ips) {
+      path.push({ type: 'ip', value: ip });
+    }
+
+    break;
+  }
+
+  return path;
 }
 
 /**

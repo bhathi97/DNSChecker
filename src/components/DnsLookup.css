@@ -321,6 +321,61 @@ input:focus {
   border-radius: 4px;
 }
 
+.resolution-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.path-step {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.55rem;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.72rem, 2.4vw, 0.8rem);
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+.path-step-hostname {
+  color: #ecfdf5;
+  background: rgba(0, 255, 136, 0.08);
+  border: 1px solid rgba(0, 255, 136, 0.35);
+}
+
+.path-step-cname {
+  color: #86efac;
+  background: rgba(57, 255, 20, 0.06);
+  border: 1px dashed rgba(57, 255, 20, 0.4);
+}
+
+.path-step-ip {
+  color: #39ff14;
+  background: rgba(0, 255, 136, 0.14);
+  border: 1px solid rgba(57, 255, 20, 0.55);
+  font-weight: 600;
+}
+
+.path-arrow {
+  color: #00ff88;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.path-hint {
+  margin: 0.55rem 0 0;
+  color: #6ee7b7;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
 .result-block p {
   margin: 0;
   color: #bbf7d0;

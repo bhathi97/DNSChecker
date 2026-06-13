@@ -155,6 +155,23 @@ async function onLookupUrl(): Promise<void> {
               <p>{{ urlResult.hostname }}</p>
             </div>
 
+            <div
+              v-if="urlResult.resolutionPath.length > 1"
+              class="result-block result-block-full"
+            >
+              <h3>Resolution Path</h3>
+              <div class="resolution-path">
+                <template
+                  v-for="(step, index) in urlResult.resolutionPath"
+                  :key="`${step.type}-${step.value}-${index}`"
+                >
+                  <span v-if="index > 0" class="path-arrow" aria-hidden="true">→</span>
+                  <span class="path-step" :class="`path-step-${step.type}`">{{ step.value }}</span>
+                </template>
+              </div>
+              <p class="path-hint">DNS calls this hostname, then each CNAME, then resolves to the IP.</p>
+            </div>
+
             <div v-if="urlResult.ipAddresses.length" class="result-block">
               <h3>IP Address(es)</h3>
               <ul>
